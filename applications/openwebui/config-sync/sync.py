@@ -185,8 +185,8 @@ def main():
         sync_web(desired["web"])
     if "images" in desired:
         merge_section("images", "/api/v1/images/config", "/api/v1/images/config/update", desired["images"])
-    if "tasks" in desired:
-        merge_section("tasks", "/api/v1/tasks/config", "/api/v1/tasks/config/update", desired["tasks"])
+    if "system_model" in desired:
+        merge_section("system_model", "/api/v1/system_model/config", "/api/v1/system_model/config/update", desired["system_model"])
     print("완료")
 
 

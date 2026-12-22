@@ -124,7 +124,7 @@
       }
     ]
   },
-  "tasks": {
-    "TASK_MODEL_EXTERNAL": "claude-haiku-5-5"
+  "system_model": {
+    "SYSTEM_MODEL_EXTERNAL": "claude-haiku-5-5"
   }
 }
