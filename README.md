@@ -12,7 +12,7 @@ k3s와 ArgoCD를 사용한 GitOps 기반 홈서버 관리 프로젝트입니다.
 | **Beszel** | 서버 모니터링 (Cloudflare Access) | https://beszel.duchi.click |
 | **bulkup** | 운동 트래커 (Cloudflare Access + 앱 JWT 검증) | https://bulkup.duchi.click |
 | **ArgoCD** | GitOps CD 플랫폼 | https://argocd.duchi.click |
-| **Traefik** | Ingress Controller | http://traefik.duchi.click |
+| **Traefik** | Ingress Controller | 외부 차단 (`kubectl port-forward`로 접근) |
 
 ## 💻 하드웨어 스펙
 

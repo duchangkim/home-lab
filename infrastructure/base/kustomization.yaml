@@ -5,5 +5,7 @@ resources:
   - ../argocd
   - ../argocd-image-updater
   - sealed-secrets
+  - traefik/noindex.yaml # 전체 호스트 검색엔진 색인 차단
+  - traefik/deny-external.yaml # 인증 없는 호스트 외부 차단
   - traefik/dashboard.yaml
   - traefik/helmchartconfig.yaml

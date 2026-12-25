@@ -22,6 +22,8 @@ spec:
   routes:
     - match: Host(`traefik.duchi.click`)
       kind: Rule
+      middlewares:
+        - name: deny-external
       services:
         - name: api@internal
           kind: TraefikService

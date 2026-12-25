@@ -12,6 +12,8 @@ spec:
     additionalArguments:
       - "--serversTransport.insecureSkipVerify=true"
       - "--log.level=INFO"
+      # 모든 HTTPS 응답에 X-Robots-Tag: noindex 추가 (noindex.yaml)
+      - "--entryPoints.websecure.http.middlewares=kube-system-noindex@kubernetescrd"
 
     ports:
       web:

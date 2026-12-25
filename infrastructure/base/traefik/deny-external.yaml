@@ -1,0 +1,14 @@
+# 터널로 들어오는 모든 요청을 403으로 차단한다.
+# Cloudflare Access로 보호하기 전까지 인증 없는 관리·테스트용 호스트에 붙인다.
+# 대시보드는 kubectl -n kube-system port-forward deploy/traefik 8080:8080 으로 접근한다.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: deny-external
+  namespace: kube-system
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  ipAllowList:
+    sourceRange:
+      - 127.0.0.1/32
