@@ -549,7 +549,7 @@
                 "containers": [
                   {
                     "name": "worker",
-                    "image": "atlas.invalid/atlas:e6dd938f5107",
+                    "image": "atlas.invalid/atlas:323525a35aee",
                     "imagePullPolicy": "Never",
                     "command": [
                       "python3",
@@ -681,7 +681,7 @@
             "containers": [
               {
                 "name": "worker",
-                "image": "atlas.invalid/atlas:e6dd938f5107",
+                "image": "atlas.invalid/atlas:323525a35aee",
                 "imagePullPolicy": "Never",
                 "command": [
                   "python3",
