@@ -96,7 +96,7 @@
             "containers": [
               {
                 "name": "dashboard",
-                "image": "atlas.invalid/atlas:dcd4f0fde044",
+                "image": "atlas.invalid/atlas:ae2fcf192831",
                 "imagePullPolicy": "Never",
                 "command": [
                   "python3",
@@ -192,7 +192,7 @@
             "initContainers": [
               {
                 "name": "prepare",
-                "image": "atlas.invalid/atlas:dcd4f0fde044",
+                "image": "atlas.invalid/atlas:ae2fcf192831",
                 "imagePullPolicy": "Never",
                 "command": [
                   "python3",
@@ -340,7 +340,7 @@
                 "containers": [
                   {
                     "name": "worker",
-                    "image": "atlas.invalid/atlas:dcd4f0fde044",
+                    "image": "atlas.invalid/atlas:ae2fcf192831",
                     "imagePullPolicy": "Never",
                     "command": [
                       "python3",
