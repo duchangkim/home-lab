@@ -3,3 +3,4 @@ kind: Kustomization
 namespace: atlas
 resources:
   - resources.json
+  - sealed-secret.yaml
