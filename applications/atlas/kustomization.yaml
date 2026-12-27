@@ -4,3 +4,5 @@ namespace: atlas
 resources:
   - resources.json
   - sealed-secret.yaml
+  - view.json
+  - view-sealed-secret.yaml

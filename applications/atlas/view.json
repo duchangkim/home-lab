@@ -1,0 +1,250 @@
+{
+  "apiVersion": "v1",
+  "kind": "List",
+  "items": [
+    {
+      "apiVersion": "networking.k8s.io/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "atlas-view",
+        "namespace": "atlas"
+      },
+      "spec": {
+        "podSelector": {
+          "matchLabels": {
+            "app.kubernetes.io/part-of": "atlas",
+            "app.kubernetes.io/name": "atlas-view"
+          }
+        },
+        "policyTypes": [
+          "Ingress",
+          "Egress"
+        ],
+        "ingress": [
+          {
+            "from": [
+              {
+                "namespaceSelector": {
+                  "matchLabels": {
+                    "kubernetes.io/metadata.name": "kube-system"
+                  }
+                },
+                "podSelector": {
+                  "matchLabels": {
+                    "app": "cloudflared"
+                  }
+                }
+              }
+            ],
+            "ports": [
+              {
+                "protocol": "TCP",
+                "port": 8080
+              }
+            ]
+          }
+        ],
+        "egress": []
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "PersistentVolumeClaim",
+      "metadata": {
+        "name": "atlas-view",
+        "namespace": "atlas"
+      },
+      "spec": {
+        "accessModes": [
+          "ReadWriteOnce"
+        ],
+        "storageClassName": "local-path",
+        "resources": {
+          "requests": {
+            "storage": "64Mi"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "atlas-view",
+        "namespace": "atlas"
+      },
+      "spec": {
+        "replicas": 1,
+        "strategy": {
+          "type": "Recreate"
+        },
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/part-of": "atlas",
+            "app.kubernetes.io/name": "atlas-view"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/part-of": "atlas",
+              "app.kubernetes.io/name": "atlas-view"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "enableServiceLinks": false,
+            "securityContext": {
+              "runAsNonRoot": true,
+              "runAsUser": 10001,
+              "runAsGroup": 10001,
+              "fsGroup": 10001,
+              "seccompProfile": {
+                "type": "RuntimeDefault"
+              }
+            },
+            "containers": [
+              {
+                "image": "atlas.invalid/view:f41b3ef8f76a",
+                "imagePullPolicy": "Never",
+                "securityContext": {
+                  "readOnlyRootFilesystem": true,
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  }
+                },
+                "resources": {
+                  "requests": {
+                    "cpu": "10m",
+                    "memory": "32Mi"
+                  },
+                  "limits": {
+                    "cpu": "250m",
+                    "memory": "128Mi"
+                  }
+                },
+                "name": "view",
+                "ports": [
+                  {
+                    "containerPort": 8080
+                  }
+                ],
+                "readinessProbe": {
+                  "tcpSocket": {
+                    "port": 8080
+                  },
+                  "periodSeconds": 15
+                },
+                "livenessProbe": {
+                  "tcpSocket": {
+                    "port": 8080
+                  },
+                  "periodSeconds": 15,
+                  "initialDelaySeconds": 15
+                },
+                "env": [
+                  {
+                    "name": "BOARD_HOST",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "atlas-view-access",
+                        "key": "host",
+                        "optional": true
+                      }
+                    }
+                  }
+                ],
+                "volumeMounts": [
+                  {
+                    "name": "summary",
+                    "mountPath": "/run/summary",
+                    "readOnly": true
+                  },
+                  {
+                    "name": "access",
+                    "mountPath": "/run/access",
+                    "readOnly": true
+                  }
+                ]
+              },
+              {
+                "image": "atlas.invalid/view:f41b3ef8f76a",
+                "imagePullPolicy": "Never",
+                "securityContext": {
+                  "readOnlyRootFilesystem": true,
+                  "allowPrivilegeEscalation": false,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  }
+                },
+                "resources": {
+                  "requests": {
+                    "cpu": "10m",
+                    "memory": "32Mi"
+                  },
+                  "limits": {
+                    "cpu": "250m",
+                    "memory": "128Mi"
+                  }
+                },
+                "name": "writer",
+                "command": [
+                  "/usr/bin/sleep",
+                  "infinity"
+                ],
+                "volumeMounts": [
+                  {
+                    "name": "summary",
+                    "mountPath": "/run/summary"
+                  }
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "name": "summary",
+                "persistentVolumeClaim": {
+                  "claimName": "atlas-view"
+                }
+              },
+              {
+                "name": "access",
+                "secret": {
+                  "secretName": "atlas-view-access",
+                  "optional": true,
+                  "defaultMode": 288
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "atlas-view",
+        "namespace": "atlas"
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "selector": {
+          "app.kubernetes.io/part-of": "atlas",
+          "app.kubernetes.io/name": "atlas-view"
+        },
+        "ports": [
+          {
+            "port": 8080,
+            "targetPort": 8080
+          }
+        ]
+      }
+    }
+  ]
+}
