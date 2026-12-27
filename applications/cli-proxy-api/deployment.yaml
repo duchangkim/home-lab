@@ -17,7 +17,7 @@ spec:
         app: cli-proxy-api
       annotations:
         # 설정 템플릿을 바꾸면 이 값을 갱신해 파드를 재시작한다.
-        homelab/config-revision: "1"
+        homelab/config-revision: "2"
     spec:
       automountServiceAccountToken: false
       securityContext:
@@ -40,6 +40,7 @@ spec:
               sed -e "s|__MANAGEMENT_KEY__|${MANAGEMENT_KEY}|" \
                   -e "s|__API_KEY_OPENWEBUI__|${API_KEY_OPENWEBUI}|" \
                   -e "s|__API_KEY_PERSONAL__|${API_KEY_PERSONAL}|" \
+                  -e "s|__API_KEY_ATLAS__|${API_KEY_ATLAS}|" \
                   /template/config.yaml > /conf/config.yaml
           env:
             - name: MANAGEMENT_KEY
@@ -57,6 +58,11 @@ spec:
                 secretKeyRef:
                   name: cli-proxy-api-secret
                   key: api-key-personal
+            - name: API_KEY_ATLAS
+              valueFrom:
+                secretKeyRef:
+                  name: cli-proxy-api-secret
+                  key: api-key-atlas
           volumeMounts:
             - name: template
               mountPath: /template

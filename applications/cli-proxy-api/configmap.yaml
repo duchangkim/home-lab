@@ -31,6 +31,7 @@ data:
       api-keys:
         - "__API_KEY_OPENWEBUI__"
         - "__API_KEY_PERSONAL__"
+        - "__API_KEY_ATLAS__"
 
     routing:
       strategy: "round-robin"
