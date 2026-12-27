@@ -2,13 +2,16 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="referrer" content="no-referrer">
 <title>벌크업</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body { background: #0a0a0a; color: #f5f5f5; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 15px; line-height: 1.5; }
   body { padding: 16px; padding-bottom: 120px; max-width: 600px; margin: 0 auto; }
+  /* 모바일 확대 방지 — iOS는 16px 미만 입력 칸에 포커스하면 화면을 확대한다. plan CSS가 뒤에 오므로 !important. */
+  html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; }
+  input, textarea, select { font-size: 16px !important; }
   a { color: #5dade2; text-decoration: none; }
   .app-h1 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
   .app-sub { color: #888; font-size: 13px; margin-bottom: 16px; }
@@ -45,6 +48,8 @@
 <div id="root"></div>
 <script>
 'use strict';
+// iOS Safari는 user-scalable=no를 무시하므로 핀치 확대 제스처를 직접 막는다.
+document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
 var root = document.getElementById('root');
 var Q = new URLSearchParams(location.search);
 var ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
