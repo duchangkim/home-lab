@@ -88,7 +88,7 @@
             "containers": [
               {
                 "name": "worker",
-                "image": "atlas.invalid/cycle:17629512f42b",
+                "image": "atlas.invalid/cycle:d208814c1e15",
                 "imagePullPolicy": "Never",
                 "securityContext": {
                   "allowPrivilegeEscalation": false,
