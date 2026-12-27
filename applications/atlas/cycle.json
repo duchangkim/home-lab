@@ -33,114 +33,435 @@
           "matchLabels": {
             "app.kubernetes.io/name": "atlas",
             "app.kubernetes.io/part-of": "atlas",
-            "app.kubernetes.io/component": "cycle-init"
+            "app.kubernetes.io/component": "cycle"
           }
         },
         "policyTypes": [
           "Ingress",
           "Egress"
         ],
-        "egress": [],
+        "egress": [
+          {
+            "to": [
+              {
+                "namespaceSelector": {
+                  "matchLabels": {
+                    "kubernetes.io/metadata.name": "kube-system"
+                  }
+                },
+                "podSelector": {
+                  "matchLabels": {
+                    "k8s-app": "kube-dns"
+                  }
+                }
+              }
+            ],
+            "ports": [
+              {
+                "protocol": "UDP",
+                "port": 53
+              },
+              {
+                "protocol": "TCP",
+                "port": 53
+              }
+            ]
+          },
+          {
+            "to": [
+              {
+                "ipBlock": {
+                  "cidr": "0.0.0.0/0",
+                  "except": [
+                    "0.0.0.0/8",
+                    "10.0.0.0/8",
+                    "100.64.0.0/10",
+                    "127.0.0.0/8",
+                    "169.254.0.0/16",
+                    "172.16.0.0/12",
+                    "192.168.0.0/16",
+                    "198.18.0.0/15",
+                    "224.0.0.0/4",
+                    "240.0.0.0/4"
+                  ]
+                }
+              }
+            ],
+            "ports": [
+              {
+                "protocol": "TCP",
+                "port": 443
+              }
+            ]
+          }
+        ],
         "ingress": []
       }
     },
     {
-      "apiVersion": "apps/v1",
-      "kind": "Deployment",
+      "apiVersion": "batch/v1",
+      "kind": "CronJob",
       "metadata": {
-        "name": "atlas-cycle-init",
-        "namespace": "atlas"
+        "name": "atlas-cycle",
+        "namespace": "atlas",
+        "labels": {
+          "app.kubernetes.io/name": "atlas",
+          "app.kubernetes.io/part-of": "atlas",
+          "app.kubernetes.io/component": "cycle"
+        }
       },
       "spec": {
-        "replicas": 1,
-        "strategy": {
-          "type": "Recreate"
-        },
-        "selector": {
-          "matchLabels": {
-            "app.kubernetes.io/name": "atlas",
-            "app.kubernetes.io/part-of": "atlas",
-            "app.kubernetes.io/component": "cycle-init"
-          }
-        },
-        "template": {
-          "metadata": {
-            "labels": {
-              "app.kubernetes.io/name": "atlas",
-              "app.kubernetes.io/part-of": "atlas",
-              "app.kubernetes.io/component": "cycle-init"
-            }
-          },
+        "schedule": "20 10,22 * * *",
+        "timeZone": "Asia/Seoul",
+        "suspend": false,
+        "concurrencyPolicy": "Forbid",
+        "startingDeadlineSeconds": 2400,
+        "successfulJobsHistoryLimit": 2,
+        "failedJobsHistoryLimit": 3,
+        "jobTemplate": {
           "spec": {
-            "automountServiceAccountToken": false,
-            "restartPolicy": "Always",
-            "securityContext": {
-              "runAsNonRoot": true,
-              "runAsUser": 10001,
-              "runAsGroup": 10001,
-              "fsGroup": 10001,
-              "fsGroupChangePolicy": "OnRootMismatch",
-              "seccompProfile": {
-                "type": "RuntimeDefault"
-              }
-            },
-            "terminationGracePeriodSeconds": 20,
-            "containers": [
-              {
-                "name": "worker",
-                "image": "atlas.invalid/cycle:d208814c1e15",
-                "imagePullPolicy": "Never",
+            "backoffLimit": 1,
+            "activeDeadlineSeconds": 3600,
+            "ttlSecondsAfterFinished": 172800,
+            "template": {
+              "metadata": {
+                "labels": {
+                  "app.kubernetes.io/name": "atlas",
+                  "app.kubernetes.io/part-of": "atlas",
+                  "app.kubernetes.io/component": "cycle"
+                }
+              },
+              "spec": {
+                "automountServiceAccountToken": false,
+                "restartPolicy": "Never",
                 "securityContext": {
-                  "allowPrivilegeEscalation": false,
-                  "readOnlyRootFilesystem": true,
-                  "capabilities": {
-                    "drop": [
-                      "ALL"
+                  "runAsNonRoot": true,
+                  "runAsUser": 10001,
+                  "runAsGroup": 10001,
+                  "fsGroup": 10001,
+                  "fsGroupChangePolicy": "OnRootMismatch",
+                  "seccompProfile": {
+                    "type": "RuntimeDefault"
+                  }
+                },
+                "terminationGracePeriodSeconds": 20,
+                "containers": [
+                  {
+                    "name": "worker",
+                    "image": "atlas.invalid/cycle:d208814c1e15",
+                    "imagePullPolicy": "Never",
+                    "securityContext": {
+                      "allowPrivilegeEscalation": false,
+                      "readOnlyRootFilesystem": true,
+                      "capabilities": {
+                        "drop": [
+                          "ALL"
+                        ]
+                      }
+                    },
+                    "resources": {
+                      "requests": {
+                        "cpu": "150m",
+                        "memory": "256Mi"
+                      },
+                      "limits": {
+                        "cpu": "1500m",
+                        "memory": "1536Mi"
+                      }
+                    },
+                    "volumeMounts": [
+                      {
+                        "name": "work",
+                        "mountPath": "/work"
+                      },
+                      {
+                        "name": "tmp",
+                        "mountPath": "/tmp"
+                      },
+                      {
+                        "name": "profile",
+                        "mountPath": "/profile",
+                        "readOnly": true
+                      },
+                      {
+                        "name": "summary",
+                        "mountPath": "/run/summary"
+                      },
+                      {
+                        "name": "result",
+                        "mountPath": "/result",
+                        "readOnly": true
+                      }
+                    ],
+                    "command": [
+                      "python3",
+                      "-B",
+                      "-m",
+                      "lab_cycle.start"
                     ]
                   }
-                },
-                "resources": {
-                  "requests": {
-                    "cpu": "150m",
-                    "memory": "256Mi"
-                  },
-                  "limits": {
-                    "cpu": "1500m",
-                    "memory": "1536Mi"
-                  }
-                },
-                "volumeMounts": [
+                ],
+                "volumes": [
                   {
                     "name": "work",
-                    "mountPath": "/work"
+                    "persistentVolumeClaim": {
+                      "claimName": "atlas-cycle"
+                    }
                   },
                   {
                     "name": "tmp",
-                    "mountPath": "/tmp"
+                    "emptyDir": {
+                      "medium": "Memory",
+                      "sizeLimit": "32Mi"
+                    }
+                  },
+                  {
+                    "name": "profile",
+                    "secret": {
+                      "secretName": "atlas-profile",
+                      "defaultMode": 288
+                    }
+                  },
+                  {
+                    "name": "source",
+                    "secret": {
+                      "secretName": "atlas-source",
+                      "defaultMode": 288
+                    }
+                  },
+                  {
+                    "name": "summary",
+                    "persistentVolumeClaim": {
+                      "claimName": "atlas-view"
+                    }
+                  },
+                  {
+                    "name": "plan",
+                    "emptyDir": {
+                      "medium": "Memory",
+                      "sizeLimit": "1Mi"
+                    }
+                  },
+                  {
+                    "name": "result",
+                    "emptyDir": {
+                      "medium": "Memory",
+                      "sizeLimit": "1Mi"
+                    }
+                  },
+                  {
+                    "name": "volatile",
+                    "emptyDir": {
+                      "medium": "Memory",
+                      "sizeLimit": "8Mi"
+                    }
                   }
                 ],
-                "command": [
-                  "/usr/bin/sleep",
-                  "infinity"
+                "enableServiceLinks": false,
+                "initContainers": [
+                  {
+                    "name": "plan",
+                    "image": "atlas.invalid/cycle:d208814c1e15",
+                    "imagePullPolicy": "Never",
+                    "securityContext": {
+                      "allowPrivilegeEscalation": false,
+                      "readOnlyRootFilesystem": true,
+                      "capabilities": {
+                        "drop": [
+                          "ALL"
+                        ]
+                      }
+                    },
+                    "resources": {
+                      "requests": {
+                        "cpu": "150m",
+                        "memory": "256Mi"
+                      },
+                      "limits": {
+                        "cpu": "1500m",
+                        "memory": "1536Mi"
+                      }
+                    },
+                    "volumeMounts": [
+                      {
+                        "name": "work",
+                        "mountPath": "/work"
+                      },
+                      {
+                        "name": "tmp",
+                        "mountPath": "/tmp"
+                      },
+                      {
+                        "name": "plan",
+                        "mountPath": "/plan"
+                      }
+                    ],
+                    "command": [
+                      "python3",
+                      "-B",
+                      "-m",
+                      "lab_cycle.plan"
+                    ]
+                  },
+                  {
+                    "name": "source",
+                    "image": "atlas.invalid/cycle:d208814c1e15",
+                    "imagePullPolicy": "Never",
+                    "securityContext": {
+                      "allowPrivilegeEscalation": false,
+                      "readOnlyRootFilesystem": true,
+                      "capabilities": {
+                        "drop": [
+                          "ALL"
+                        ]
+                      }
+                    },
+                    "resources": {
+                      "requests": {
+                        "cpu": "150m",
+                        "memory": "256Mi"
+                      },
+                      "limits": {
+                        "cpu": "1500m",
+                        "memory": "1536Mi"
+                      }
+                    },
+                    "volumeMounts": [
+                      {
+                        "name": "work",
+                        "mountPath": "/data/quant_data",
+                        "subPath": "var/quant_data"
+                      },
+                      {
+                        "name": "plan",
+                        "mountPath": "/plan",
+                        "readOnly": true
+                      },
+                      {
+                        "name": "source",
+                        "mountPath": "/run/source",
+                        "readOnly": true
+                      },
+                      {
+                        "name": "volatile",
+                        "mountPath": "/tmp"
+                      },
+                      {
+                        "name": "result",
+                        "mountPath": "/result"
+                      }
+                    ],
+                    "command": [
+                      "python3",
+                      "-B",
+                      "-m",
+                      "lab_cycle.candles"
+                    ]
+                  }
                 ]
               }
-            ],
-            "volumes": [
-              {
-                "name": "work",
-                "persistentVolumeClaim": {
-                  "claimName": "atlas-cycle"
+            }
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "batch/v1",
+      "kind": "CronJob",
+      "metadata": {
+        "name": "atlas-reference",
+        "namespace": "atlas",
+        "labels": {
+          "app.kubernetes.io/name": "atlas",
+          "app.kubernetes.io/part-of": "atlas",
+          "app.kubernetes.io/component": "cycle"
+        }
+      },
+      "spec": {
+        "schedule": "21 10 * * *",
+        "timeZone": "Asia/Seoul",
+        "suspend": false,
+        "concurrencyPolicy": "Forbid",
+        "startingDeadlineSeconds": 2400,
+        "successfulJobsHistoryLimit": 2,
+        "failedJobsHistoryLimit": 3,
+        "jobTemplate": {
+          "spec": {
+            "backoffLimit": 0,
+            "activeDeadlineSeconds": 600,
+            "ttlSecondsAfterFinished": 172800,
+            "template": {
+              "metadata": {
+                "labels": {
+                  "app.kubernetes.io/name": "atlas",
+                  "app.kubernetes.io/part-of": "atlas",
+                  "app.kubernetes.io/component": "cycle"
                 }
               },
-              {
-                "name": "tmp",
-                "emptyDir": {
-                  "medium": "Memory",
-                  "sizeLimit": "32Mi"
-                }
+              "spec": {
+                "automountServiceAccountToken": false,
+                "restartPolicy": "Never",
+                "securityContext": {
+                  "runAsNonRoot": true,
+                  "runAsUser": 10001,
+                  "runAsGroup": 10001,
+                  "fsGroup": 10001,
+                  "fsGroupChangePolicy": "OnRootMismatch",
+                  "seccompProfile": {
+                    "type": "RuntimeDefault"
+                  }
+                },
+                "terminationGracePeriodSeconds": 20,
+                "containers": [
+                  {
+                    "name": "worker",
+                    "image": "atlas.invalid/cycle:d208814c1e15",
+                    "imagePullPolicy": "Never",
+                    "securityContext": {
+                      "allowPrivilegeEscalation": false,
+                      "readOnlyRootFilesystem": true,
+                      "capabilities": {
+                        "drop": [
+                          "ALL"
+                        ]
+                      }
+                    },
+                    "resources": {
+                      "requests": {
+                        "cpu": "50m",
+                        "memory": "128Mi"
+                      },
+                      "limits": {
+                        "cpu": "500m",
+                        "memory": "512Mi"
+                      }
+                    },
+                    "volumeMounts": [
+                      {
+                        "name": "work",
+                        "mountPath": "/evidence",
+                        "subPath": "var/income_evidence/fx"
+                      }
+                    ],
+                    "command": [
+                      "python3",
+                      "-B",
+                      "-m",
+                      "lab_cycle.fx_job"
+                    ]
+                  }
+                ],
+                "volumes": [
+                  {
+                    "name": "work",
+                    "persistentVolumeClaim": {
+                      "claimName": "atlas-cycle"
+                    }
+                  }
+                ],
+                "enableServiceLinks": false
               }
-            ],
-            "enableServiceLinks": false
+            }
           }
         }
       }
