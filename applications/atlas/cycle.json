@@ -1,0 +1,149 @@
+{
+  "apiVersion": "v1",
+  "kind": "List",
+  "items": [
+    {
+      "apiVersion": "v1",
+      "kind": "PersistentVolumeClaim",
+      "metadata": {
+        "name": "atlas-cycle",
+        "namespace": "atlas"
+      },
+      "spec": {
+        "accessModes": [
+          "ReadWriteOnce"
+        ],
+        "storageClassName": "local-path",
+        "resources": {
+          "requests": {
+            "storage": "5Gi"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "networking.k8s.io/v1",
+      "kind": "NetworkPolicy",
+      "metadata": {
+        "name": "atlas-cycle",
+        "namespace": "atlas"
+      },
+      "spec": {
+        "podSelector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "atlas",
+            "app.kubernetes.io/part-of": "atlas",
+            "app.kubernetes.io/component": "cycle-init"
+          }
+        },
+        "policyTypes": [
+          "Ingress",
+          "Egress"
+        ],
+        "egress": [],
+        "ingress": []
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "atlas-cycle-init",
+        "namespace": "atlas"
+      },
+      "spec": {
+        "replicas": 1,
+        "strategy": {
+          "type": "Recreate"
+        },
+        "selector": {
+          "matchLabels": {
+            "app.kubernetes.io/name": "atlas",
+            "app.kubernetes.io/part-of": "atlas",
+            "app.kubernetes.io/component": "cycle-init"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app.kubernetes.io/name": "atlas",
+              "app.kubernetes.io/part-of": "atlas",
+              "app.kubernetes.io/component": "cycle-init"
+            }
+          },
+          "spec": {
+            "automountServiceAccountToken": false,
+            "restartPolicy": "Always",
+            "securityContext": {
+              "runAsNonRoot": true,
+              "runAsUser": 10001,
+              "runAsGroup": 10001,
+              "fsGroup": 10001,
+              "fsGroupChangePolicy": "OnRootMismatch",
+              "seccompProfile": {
+                "type": "RuntimeDefault"
+              }
+            },
+            "terminationGracePeriodSeconds": 20,
+            "containers": [
+              {
+                "name": "worker",
+                "image": "atlas.invalid/cycle:0d4332fdf9d3",
+                "imagePullPolicy": "Never",
+                "securityContext": {
+                  "allowPrivilegeEscalation": false,
+                  "readOnlyRootFilesystem": true,
+                  "capabilities": {
+                    "drop": [
+                      "ALL"
+                    ]
+                  }
+                },
+                "resources": {
+                  "requests": {
+                    "cpu": "150m",
+                    "memory": "256Mi"
+                  },
+                  "limits": {
+                    "cpu": "1500m",
+                    "memory": "1536Mi"
+                  }
+                },
+                "volumeMounts": [
+                  {
+                    "name": "work",
+                    "mountPath": "/work"
+                  },
+                  {
+                    "name": "tmp",
+                    "mountPath": "/tmp"
+                  }
+                ],
+                "command": [
+                  "/usr/bin/sleep",
+                  "infinity"
+                ]
+              }
+            ],
+            "volumes": [
+              {
+                "name": "work",
+                "persistentVolumeClaim": {
+                  "claimName": "atlas-cycle"
+                }
+              },
+              {
+                "name": "tmp",
+                "emptyDir": {
+                  "medium": "Memory",
+                  "sizeLimit": "32Mi"
+                }
+              }
+            ],
+            "enableServiceLinks": false
+          }
+        }
+      }
+    }
+  ]
+}

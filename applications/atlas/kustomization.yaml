@@ -6,3 +6,5 @@ resources:
   - sealed-secret.yaml
   - view.json
   - view-sealed-secret.yaml
+  - cycle.json
+  - source-sealed-secret.yaml
