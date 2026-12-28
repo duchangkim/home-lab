@@ -105,7 +105,7 @@
             },
             "containers": [
               {
-                "image": "atlas.invalid/view:f41b3ef8f76a",
+                "image": "atlas.invalid/view:71ea4599ce56",
                 "imagePullPolicy": "Never",
                 "securityContext": {
                   "readOnlyRootFilesystem": true,
@@ -171,7 +171,7 @@
                 ]
               },
               {
-                "image": "atlas.invalid/view:f41b3ef8f76a",
+                "image": "atlas.invalid/view:71ea4599ce56",
                 "imagePullPolicy": "Never",
                 "securityContext": {
                   "readOnlyRootFilesystem": true,
