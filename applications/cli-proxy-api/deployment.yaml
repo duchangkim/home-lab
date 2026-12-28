@@ -17,7 +17,7 @@ spec:
         app: cli-proxy-api
       annotations:
         # 설정 템플릿을 바꾸면 이 값을 갱신해 파드를 재시작한다.
-        homelab/config-revision: "2"
+        homelab/config-revision: "3"
     spec:
       automountServiceAccountToken: false
       securityContext:
