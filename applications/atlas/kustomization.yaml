@@ -9,3 +9,4 @@ resources:
   - cycle.json
   - source-sealed-secret.yaml
   - review-sealed-secret.yaml
+  - shadow.json
