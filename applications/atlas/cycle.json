@@ -148,7 +148,7 @@
                 "containers": [
                   {
                     "name": "worker",
-                    "image": "atlas.invalid/cycle:7adbca3583bb",
+                    "image": "atlas.invalid/cycle:7156f314a55a",
                     "imagePullPolicy": "Never",
                     "securityContext": {
                       "allowPrivilegeEscalation": false,
@@ -261,7 +261,7 @@
                 "initContainers": [
                   {
                     "name": "plan",
-                    "image": "atlas.invalid/cycle:7adbca3583bb",
+                    "image": "atlas.invalid/cycle:7156f314a55a",
                     "imagePullPolicy": "Never",
                     "securityContext": {
                       "allowPrivilegeEscalation": false,
@@ -305,7 +305,7 @@
                   },
                   {
                     "name": "source",
-                    "image": "atlas.invalid/cycle:7adbca3583bb",
+                    "image": "atlas.invalid/cycle:7156f314a55a",
                     "imagePullPolicy": "Never",
                     "securityContext": {
                       "allowPrivilegeEscalation": false,
@@ -415,7 +415,7 @@
                 "containers": [
                   {
                     "name": "worker",
-                    "image": "atlas.invalid/cycle:7adbca3583bb",
+                    "image": "atlas.invalid/cycle:7156f314a55a",
                     "imagePullPolicy": "Never",
                     "securityContext": {
                       "allowPrivilegeEscalation": false,
@@ -516,7 +516,7 @@
                 "containers": [
                   {
                     "name": "worker",
-                    "image": "atlas.invalid/cycle:7adbca3583bb",
+                    "image": "atlas.invalid/cycle:7156f314a55a",
                     "imagePullPolicy": "Never",
                     "securityContext": {
                       "allowPrivilegeEscalation": false,
