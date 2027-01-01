@@ -148,7 +148,7 @@
                 "containers": [
                   {
                     "name": "worker",
-                    "image": "atlas.invalid/cycle:9c5bcfb1b9e7",
+                    "image": "atlas.invalid/cycle:33ff4fb03c6b",
                     "imagePullPolicy": "Never",
                     "securityContext": {
                       "allowPrivilegeEscalation": false,
@@ -261,7 +261,7 @@
                 "initContainers": [
                   {
                     "name": "plan",
-                    "image": "atlas.invalid/cycle:9c5bcfb1b9e7",
+                    "image": "atlas.invalid/cycle:33ff4fb03c6b",
                     "imagePullPolicy": "Never",
                     "securityContext": {
                       "allowPrivilegeEscalation": false,
@@ -305,7 +305,7 @@
                   },
                   {
                     "name": "source",
-                    "image": "atlas.invalid/cycle:9c5bcfb1b9e7",
+                    "image": "atlas.invalid/cycle:33ff4fb03c6b",
                     "imagePullPolicy": "Never",
                     "securityContext": {
                       "allowPrivilegeEscalation": false,
@@ -415,7 +415,7 @@
                 "containers": [
                   {
                     "name": "worker",
-                    "image": "atlas.invalid/cycle:9c5bcfb1b9e7",
+                    "image": "atlas.invalid/cycle:33ff4fb03c6b",
                     "imagePullPolicy": "Never",
                     "securityContext": {
                       "allowPrivilegeEscalation": false,
@@ -516,7 +516,7 @@
                 "containers": [
                   {
                     "name": "worker",
-                    "image": "atlas.invalid/cycle:9c5bcfb1b9e7",
+                    "image": "atlas.invalid/cycle:33ff4fb03c6b",
                     "imagePullPolicy": "Never",
                     "securityContext": {
                       "allowPrivilegeEscalation": false,
@@ -666,7 +666,7 @@
       "apiVersion": "batch/v1",
       "kind": "Job",
       "metadata": {
-        "name": "atlas-review-once-9c5bcfb1b9e7",
+        "name": "atlas-review-once-33ff4fb03c6b",
         "namespace": "atlas"
       },
       "spec": {
@@ -697,7 +697,7 @@
             "containers": [
               {
                 "name": "worker",
-                "image": "atlas.invalid/cycle:9c5bcfb1b9e7",
+                "image": "atlas.invalid/cycle:33ff4fb03c6b",
                 "imagePullPolicy": "Never",
                 "securityContext": {
                   "allowPrivilegeEscalation": false,
