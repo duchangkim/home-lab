@@ -111,7 +111,7 @@
         }
       },
       "spec": {
-        "schedule": "8 17 1 1 *",
+        "schedule": "20 10,22 * * *",
         "timeZone": "Asia/Seoul",
         "suspend": false,
         "concurrencyPolicy": "Forbid",
