@@ -111,7 +111,7 @@
         }
       },
       "spec": {
-        "schedule": "20 10,22 * * *",
+        "schedule": "8 17 1 1 *",
         "timeZone": "Asia/Seoul",
         "suspend": false,
         "concurrencyPolicy": "Forbid",
@@ -660,113 +660,6 @@
           }
         ],
         "ingress": []
-      }
-    },
-    {
-      "apiVersion": "batch/v1",
-      "kind": "Job",
-      "metadata": {
-        "name": "atlas-review-once-33ff4fb03c6b",
-        "namespace": "atlas"
-      },
-      "spec": {
-        "backoffLimit": 0,
-        "activeDeadlineSeconds": 7200,
-        "template": {
-          "metadata": {
-            "labels": {
-              "app.kubernetes.io/name": "atlas",
-              "app.kubernetes.io/part-of": "atlas",
-              "app.kubernetes.io/component": "review"
-            }
-          },
-          "spec": {
-            "automountServiceAccountToken": false,
-            "restartPolicy": "Never",
-            "securityContext": {
-              "runAsNonRoot": true,
-              "runAsUser": 10001,
-              "runAsGroup": 10001,
-              "fsGroup": 10001,
-              "fsGroupChangePolicy": "OnRootMismatch",
-              "seccompProfile": {
-                "type": "RuntimeDefault"
-              }
-            },
-            "terminationGracePeriodSeconds": 20,
-            "containers": [
-              {
-                "name": "worker",
-                "image": "atlas.invalid/cycle:33ff4fb03c6b",
-                "imagePullPolicy": "Never",
-                "securityContext": {
-                  "allowPrivilegeEscalation": false,
-                  "readOnlyRootFilesystem": true,
-                  "capabilities": {
-                    "drop": [
-                      "ALL"
-                    ]
-                  }
-                },
-                "resources": {
-                  "requests": {
-                    "cpu": "150m",
-                    "memory": "256Mi"
-                  },
-                  "limits": {
-                    "cpu": "1500m",
-                    "memory": "1536Mi"
-                  }
-                },
-                "volumeMounts": [
-                  {
-                    "name": "work",
-                    "mountPath": "/stage",
-                    "subPath": "var/week_stage"
-                  },
-                  {
-                    "name": "proxy",
-                    "mountPath": "/run/proxy",
-                    "readOnly": true
-                  },
-                  {
-                    "name": "tmp",
-                    "mountPath": "/tmp"
-                  }
-                ],
-                "command": [
-                  "python3",
-                  "-B",
-                  "-m",
-                  "lab_cycle.review"
-                ]
-              }
-            ],
-            "volumes": [
-              {
-                "name": "work",
-                "persistentVolumeClaim": {
-                  "claimName": "atlas-cycle"
-                }
-              },
-              {
-                "name": "tmp",
-                "emptyDir": {
-                  "medium": "Memory",
-                  "sizeLimit": "32Mi"
-                }
-              },
-              {
-                "name": "proxy",
-                "secret": {
-                  "secretName": "atlas-review",
-                  "defaultMode": 288
-                }
-              }
-            ],
-            "enableServiceLinks": false
-          }
-        }
       }
     }
   ]
