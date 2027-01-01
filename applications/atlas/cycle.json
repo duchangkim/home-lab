@@ -148,7 +148,7 @@
                 "containers": [
                   {
                     "name": "worker",
-                    "image": "atlas.invalid/cycle:e15bc1046945",
+                    "image": "atlas.invalid/cycle:9c5bcfb1b9e7",
                     "imagePullPolicy": "Never",
                     "securityContext": {
                       "allowPrivilegeEscalation": false,
@@ -261,7 +261,7 @@
                 "initContainers": [
                   {
                     "name": "plan",
-                    "image": "atlas.invalid/cycle:e15bc1046945",
+                    "image": "atlas.invalid/cycle:9c5bcfb1b9e7",
                     "imagePullPolicy": "Never",
                     "securityContext": {
                       "allowPrivilegeEscalation": false,
@@ -305,7 +305,7 @@
                   },
                   {
                     "name": "source",
-                    "image": "atlas.invalid/cycle:e15bc1046945",
+                    "image": "atlas.invalid/cycle:9c5bcfb1b9e7",
                     "imagePullPolicy": "Never",
                     "securityContext": {
                       "allowPrivilegeEscalation": false,
@@ -415,7 +415,7 @@
                 "containers": [
                   {
                     "name": "worker",
-                    "image": "atlas.invalid/cycle:e15bc1046945",
+                    "image": "atlas.invalid/cycle:9c5bcfb1b9e7",
                     "imagePullPolicy": "Never",
                     "securityContext": {
                       "allowPrivilegeEscalation": false,
@@ -516,7 +516,7 @@
                 "containers": [
                   {
                     "name": "worker",
-                    "image": "atlas.invalid/cycle:e15bc1046945",
+                    "image": "atlas.invalid/cycle:9c5bcfb1b9e7",
                     "imagePullPolicy": "Never",
                     "securityContext": {
                       "allowPrivilegeEscalation": false,
@@ -666,18 +666,18 @@
       "apiVersion": "batch/v1",
       "kind": "Job",
       "metadata": {
-        "name": "atlas-stage-once-e15bc1046945",
+        "name": "atlas-review-once-9c5bcfb1b9e7",
         "namespace": "atlas"
       },
       "spec": {
         "backoffLimit": 0,
-        "activeDeadlineSeconds": 10800,
+        "activeDeadlineSeconds": 7200,
         "template": {
           "metadata": {
             "labels": {
               "app.kubernetes.io/name": "atlas",
               "app.kubernetes.io/part-of": "atlas",
-              "app.kubernetes.io/component": "cycle"
+              "app.kubernetes.io/component": "review"
             }
           },
           "spec": {
@@ -697,7 +697,7 @@
             "containers": [
               {
                 "name": "worker",
-                "image": "atlas.invalid/cycle:e15bc1046945",
+                "image": "atlas.invalid/cycle:9c5bcfb1b9e7",
                 "imagePullPolicy": "Never",
                 "securityContext": {
                   "allowPrivilegeEscalation": false,
@@ -721,29 +721,24 @@
                 "volumeMounts": [
                   {
                     "name": "work",
-                    "mountPath": "/work"
+                    "mountPath": "/stage",
+                    "subPath": "var/week_stage"
+                  },
+                  {
+                    "name": "proxy",
+                    "mountPath": "/run/proxy",
+                    "readOnly": true
                   },
                   {
                     "name": "tmp",
                     "mountPath": "/tmp"
-                  },
-                  {
-                    "name": "profile",
-                    "mountPath": "/profile",
-                    "readOnly": true
-                  },
-                  {
-                    "name": "result",
-                    "mountPath": "/result",
-                    "readOnly": true
                   }
                 ],
                 "command": [
                   "python3",
                   "-B",
                   "-m",
-                  "lab_cycle.start",
-                  "--stage-week"
+                  "lab_cycle.review"
                 ]
               }
             ],
@@ -762,143 +757,14 @@
                 }
               },
               {
-                "name": "profile",
+                "name": "proxy",
                 "secret": {
-                  "secretName": "atlas-profile",
+                  "secretName": "atlas-review",
                   "defaultMode": 288
-                }
-              },
-              {
-                "name": "source",
-                "secret": {
-                  "secretName": "atlas-source",
-                  "defaultMode": 288
-                }
-              },
-              {
-                "name": "plan",
-                "emptyDir": {
-                  "medium": "Memory",
-                  "sizeLimit": "1Mi"
-                }
-              },
-              {
-                "name": "result",
-                "emptyDir": {
-                  "medium": "Memory",
-                  "sizeLimit": "1Mi"
-                }
-              },
-              {
-                "name": "volatile",
-                "emptyDir": {
-                  "medium": "Memory",
-                  "sizeLimit": "8Mi"
                 }
               }
             ],
-            "enableServiceLinks": false,
-            "initContainers": [
-              {
-                "name": "plan",
-                "image": "atlas.invalid/cycle:e15bc1046945",
-                "imagePullPolicy": "Never",
-                "securityContext": {
-                  "allowPrivilegeEscalation": false,
-                  "readOnlyRootFilesystem": true,
-                  "capabilities": {
-                    "drop": [
-                      "ALL"
-                    ]
-                  }
-                },
-                "resources": {
-                  "requests": {
-                    "cpu": "150m",
-                    "memory": "256Mi"
-                  },
-                  "limits": {
-                    "cpu": "1500m",
-                    "memory": "1536Mi"
-                  }
-                },
-                "volumeMounts": [
-                  {
-                    "name": "work",
-                    "mountPath": "/work"
-                  },
-                  {
-                    "name": "tmp",
-                    "mountPath": "/tmp"
-                  },
-                  {
-                    "name": "plan",
-                    "mountPath": "/plan"
-                  }
-                ],
-                "command": [
-                  "python3",
-                  "-B",
-                  "-m",
-                  "lab_cycle.plan"
-                ]
-              },
-              {
-                "name": "source",
-                "image": "atlas.invalid/cycle:e15bc1046945",
-                "imagePullPolicy": "Never",
-                "securityContext": {
-                  "allowPrivilegeEscalation": false,
-                  "readOnlyRootFilesystem": true,
-                  "capabilities": {
-                    "drop": [
-                      "ALL"
-                    ]
-                  }
-                },
-                "resources": {
-                  "requests": {
-                    "cpu": "150m",
-                    "memory": "256Mi"
-                  },
-                  "limits": {
-                    "cpu": "1500m",
-                    "memory": "1536Mi"
-                  }
-                },
-                "volumeMounts": [
-                  {
-                    "name": "work",
-                    "mountPath": "/data/quant_data",
-                    "subPath": "var/quant_data"
-                  },
-                  {
-                    "name": "plan",
-                    "mountPath": "/plan",
-                    "readOnly": true
-                  },
-                  {
-                    "name": "source",
-                    "mountPath": "/run/source",
-                    "readOnly": true
-                  },
-                  {
-                    "name": "volatile",
-                    "mountPath": "/tmp"
-                  },
-                  {
-                    "name": "result",
-                    "mountPath": "/result"
-                  }
-                ],
-                "command": [
-                  "python3",
-                  "-B",
-                  "-m",
-                  "lab_cycle.candles"
-                ]
-              }
-            ]
+            "enableServiceLinks": false
           }
         }
       }
